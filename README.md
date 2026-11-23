@@ -33,7 +33,7 @@ still marked `planned` are the rest of the walkthrough, landed in order.
 | P5 | artifacts — the block contract and the name allowlist | built |
 | P6 | the verifier — static checks as a record | built |
 | P7 | the gate — the acceptance step that blocks | built |
-| P8 | failure feedback — the verdict rides into the next attempt | planned |
+| P8 | failure feedback — the verdict rides into the next attempt | built |
 | P9 | the attempt cap — block and stop (the ceiling) | planned |
 | P10 | the planner — a bounded self-prompt | planned |
 | P11 | nested loops — a parent driving a child | planned |
