@@ -36,7 +36,7 @@ still marked `planned` are the rest of the walkthrough, landed in order.
 | P8 | failure feedback — the verdict rides into the next attempt | built |
 | P9 | the attempt cap — block and stop (the ceiling) | built |
 | P10 | the resident loop — P1..P9 wired into one runnable process | built |
-| P11 | the planner — a bounded self-prompt | planned |
+| P11 | the planner — a bounded self-prompt | built |
 | P12 | nested loops — a parent driving a child | planned |
 | Pe | four tiny projects, each printing its own result | built |
 | Pz | the clean-clone test | built |
@@ -78,6 +78,32 @@ Running an example consumes its queued task and writes its own `history.md`,
 `artifacts/` and (if it trips the cap) `BLOCKED.md` — all ignored. Restore the
 shipped state with `git checkout -- examples/<name>` and remove the generated
 files.
+
+## Self-prompting — the planner (opt-in)
+
+A project can feed itself. Set `planner: true` and, when a run empties the queue,
+the loop makes one extra model call that WRITES the next task and queues it — no
+operator authoring each step, no endless re-run of the same text. It is BOUNDED,
+and the bound is the point:
+
+- The planner reads only the project state, the gate's last verdict
+  (`artifacts/VERIFY.md`) and an operator-owned **`planner_plan`** file (default
+  `artifacts/PLAN.md`). It may
+  only choose the plan's next unfinished item, and turn a refusal into a fix task
+  for the SAME unit. **No plan file → no planning**: the queue stays empty and a
+  line says why. The outside signal is mandatory — a brief with no outside signal
+  drifts into writing about itself.
+- It writes exactly ONE `## TASK`; a reply with none, one shorter than
+  `planner_min_chars` (default 40), or one identical to the task just run is
+  refused, so an empty queue is never a silent idle spin.
+- The call runs at the TAIL of a task, so a self-prompting project never
+  re-acquires the model just to plan. Off by default.
+
+    # a project whose config.yaml sets `planner: true` and carries artifacts/PLAN.md
+    .venv/Scripts/python -m autoloop.watcher --root examples/<name> --mock examples/<name>/mock.py
+
+Do not combine it with `REPEAT` for the same task: endless re-queues the same
+text, and the planner only tops up an EMPTY queue.
 
 ## The clean-clone test
 

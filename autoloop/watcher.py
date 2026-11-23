@@ -14,8 +14,11 @@ State is files: `next.md` is the queue, `state.md` is the memory fed back to the
 model, `history.md` is the append-only output, `artifacts/` is what a run wrote.
 No database, no daemon-required transport.
 
+A planner-enabled project (`planner: true`, P11) that empties its queue writes its
+own next task from an operator-owned plan file.
+
 Out of scope for this walkthrough (documented, not built): the dashboard, the
-agent transport, model escalation, the sieve, the planner and nested loops.
+agent transport, model escalation, the sieve, and nested loops.
 """
 from __future__ import annotations
 
@@ -23,7 +26,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import feedback
+from . import feedback, planner
 from .artifacts import extract_artifacts, write_artifacts
 from .attempts import Attempts, block, blocked, cap_of
 from .config import Project
@@ -78,6 +81,7 @@ class Loop:
         self.endpoint = endpoint
         self.max_tasks = max_tasks
         self.attempts: dict[str, Attempts] = {}
+        self.last_task: dict[str, str] = {}   # P11: the task just run, per project
 
     def projects(self) -> list[Project]:
         dirs: list[Path] = []
@@ -99,18 +103,33 @@ class Loop:
         return self.attempts.setdefault(project.slug, Attempts(cap_of(project)))
 
     def run(self) -> int:
-        """Drain every queue. Returns the number of tasks run."""
+        """Drain every queue. Returns the number of tasks run.
+
+        A planner-enabled project that empties its queue is topped up with ONE
+        planner-written task and drained again; that project's turn ends the moment
+        the planner writes nothing — no plan file, a refused reply, or the task just
+        run — so an empty queue is never a silent idle spin.
+        """
         done = 0
         for project in self.projects():
             if blocked(project):
                 log(f"{project.slug}: BLOCKED ({project.dir / 'BLOCKED.md'}) — skipped")
                 continue
-            while tasks(project):
-                if self.max_tasks and done >= self.max_tasks:
-                    return done
-                self.run_task(project)
-                done += 1
+            while True:
                 if blocked(project):
+                    break
+                if tasks(project):
+                    if self.max_tasks and done >= self.max_tasks:
+                        return done
+                    self.run_task(project)
+                    done += 1
+                    continue
+                if self.max_tasks and done >= self.max_tasks:
+                    break
+                # The queue is empty: a planner-enabled project (P11) may write its
+                # own next task. No task back -> done planning.
+                if not planner.maybe_plan(project, verdict=read_verdict(project),
+                                          last_task=self.last_task.get(project.slug, "")):
                     break
         return done
 
@@ -148,6 +167,7 @@ class Loop:
         removed = drop_ran_task(project, task_text)
         loop_note = requeue_loop(project, task_text, removed)
         self.counter(project).ok()
+        self.last_task[project.slug] = task_text     # P11: the planner's repeat guard
         append_history(project, f"### {now_iso()} · {project.slug} · GATE PASS",
                        gate_note or "no gate")
         log(f"{project.slug}: done — {label}" + (f" ({loop_note})" if loop_note else ""))
