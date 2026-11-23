@@ -39,7 +39,7 @@ still marked `planned` are the rest of the walkthrough, landed in order.
 | P11 | the planner — a bounded self-prompt | planned |
 | P12 | nested loops — a parent driving a child | planned |
 | Pe | four tiny projects, each printing its own result | built |
-| Pz | the clean-clone test | planned |
+| Pz | the clean-clone test | built |
 
 Commit subjects: `P<n>: <the behaviour>`, e.g.
 `P7: the gate — the acceptance step that blocks`.
@@ -78,6 +78,16 @@ Running an example consumes its queued task and writes its own `history.md`,
 `artifacts/` and (if it trips the cap) `BLOCKED.md` — all ignored. Restore the
 shipped state with `git checkout -- examples/<name>` and remove the generated
 files.
+
+## The clean-clone test
+
+A repo you have never cloned and run is a hope, not a repo. This clones the URL
+you give it (default: this checkout's `origin`) into a fresh temporary directory,
+does the install steps above, runs the suite and runs the loop on an example —
+then says so:
+
+    tools/clean-clone-test.sh
+    tools/clean-clone-test.sh https://github.com/mcarterlab/autoloop.git
 
 ## Layout
 
