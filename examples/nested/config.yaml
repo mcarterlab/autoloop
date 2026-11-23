@@ -1,0 +1,15 @@
+# examples/nested — a PARENT project whose task drives a CHILD loop.
+#
+# The task below carries a line `SUBLOOP: kid`. When that task passes its own
+# gate, the loop drives the child project `kid/` INLINE (holding the one model
+# slot) and records a bounded summary in this project's history.md.
+#
+# The child is a real project with its own files and gate — so it resumes,
+# is inspectable, and can be handed back to. It MUST be paused (kid/control.json),
+# or the main scan would run it at the same time as its parent.
+
+model: stub                 # the mock endpoint answers both projects
+require_write: true
+stall_pause_after: 3
+
+gate_command: python tools/gate.py

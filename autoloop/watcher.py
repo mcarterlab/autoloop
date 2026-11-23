@@ -15,10 +15,11 @@ model, `history.md` is the append-only output, `artifacts/` is what a run wrote.
 No database, no daemon-required transport.
 
 A planner-enabled project (`planner: true`, P11) that empties its queue writes its
-own next task from an operator-owned plan file.
+own next task from an operator-owned plan file. A task carrying `SUBLOOP: <slug>`
+(P12) drives that child project's loop inline once the task passes its own gate.
 
 Out of scope for this walkthrough (documented, not built): the dashboard, the
-agent transport, model escalation, the sieve, and nested loops.
+agent transport, model escalation, and the sieve.
 """
 from __future__ import annotations
 
@@ -26,7 +27,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import feedback, planner
+from . import feedback, planner, subloop
 from .artifacts import extract_artifacts, write_artifacts
 from .attempts import Attempts, block, blocked, cap_of
 from .config import Project
@@ -115,6 +116,12 @@ class Loop:
             if blocked(project):
                 log(f"{project.slug}: BLOCKED ({project.dir / 'BLOCKED.md'}) — skipped")
                 continue
+            if project.paused():
+                # A paused project is the OPERATOR's: its queue must not advance.
+                # (A child loop is paused for exactly this reason — it is driven by
+                # its parent, never by the main scan. P12.)
+                log(f"{project.slug}: paused — skipped")
+                continue
             while True:
                 if blocked(project):
                     break
@@ -160,6 +167,11 @@ class Loop:
 
         ok, gate_note = gate(project) if written else (True, "")
         if not ok:
+            # Record the refusal as its own check line, the way a pass is recorded.
+            # P12's subloop reads a child's verdict from exactly this line; a `###`
+            # header is neither a run nor a failure (the loop counts those separately).
+            append_history(project, f"### {now_iso()} · {project.slug} · GATE REFUSED",
+                           gate_note or "refused")
             self.record_failure(project, task_text, "gate refused: " + gate_note)
             return False
 
@@ -171,7 +183,33 @@ class Loop:
         append_history(project, f"### {now_iso()} · {project.slug} · GATE PASS",
                        gate_note or "no gate")
         log(f"{project.slug}: done — {label}" + (f" ({loop_note})" if loop_note else ""))
+        self.drive_subloop(project, task_text)       # P12: a `SUBLOOP:` task drives its child
         return True
+
+    def drive_subloop(self, project: Project, task_text: str) -> str:
+        """P12: a task carrying `SUBLOOP: <slug>` drives that child inline, once it passed.
+
+        The child runs INLINE, holding the model slot the parent already holds — no
+        enqueue, no new dispatch state. The child's own gate is its accept; the
+        parent's gate has already judged the parent's artifact. A child that
+        REFUSED is surfaced, never swallowed: its fix list is written to the
+        parent's VERIFY.md so it rides into the parent's next attempt (P8).
+        """
+        slug = subloop.child_slug(task_text)
+        if not slug:
+            return ""
+        try:
+            result = subloop.drive(project, slug, self, roots=self.roots)
+        except subloop.Refused as exc:
+            append_history(project,
+                           f"### {now_iso()} · {project.slug} · SUBLOOP {slug} REFUSED", str(exc))
+            log(f"{project.slug}: SUBLOOP {slug} REFUSED — {exc}")
+            return ""
+        append_history(project, f"### {now_iso()} · {project.slug} · {result.header}", result.body())
+        if result.gate == "REFUSED":
+            write_verdict(project, result.body())    # the child's verdict rides forward (P8)
+            log(f"{project.slug}: child {slug} REFUSED — its verdict rides into the next attempt")
+        return result.summary
 
     def attempt(self, project: Project, state_text: str, task_text: str,
                 verdict: str) -> tuple[str, list[str]]:

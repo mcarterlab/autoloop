@@ -1,0 +1,12 @@
+# the child of examples/nested — driven BY its parent, never by the main scan.
+#
+# control.json below pauses it. That is what keeps the parent and the child from
+# being two actors on one folder: the main loop dispatches every project it scans,
+# so an unpaused child would run there AND inline under its parent. `subloop.py`
+# refuses an unpaused child for exactly that reason.
+
+model: stub
+require_write: true
+stall_pause_after: 3
+
+gate_command: python tools/gate.py

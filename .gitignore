@@ -36,3 +36,7 @@ projects/
 examples/**/history.md
 examples/**/BLOCKED.md
 examples/**/next.md.bak
+
+# ...except the nested example's CHILD, which ships PAUSED: that pause is source,
+# the guard that stops the main scan running the child alongside its parent.
+!examples/**/control.json
