@@ -34,9 +34,10 @@ still marked `planned` are the rest of the walkthrough, landed in order.
 | P6 | the verifier — static checks as a record | built |
 | P7 | the gate — the acceptance step that blocks | built |
 | P8 | failure feedback — the verdict rides into the next attempt | built |
-| P9 | the attempt cap — block and stop (the ceiling) | planned |
-| P10 | the planner — a bounded self-prompt | planned |
-| P11 | nested loops — a parent driving a child | planned |
+| P9 | the attempt cap — block and stop (the ceiling) | built |
+| P10 | the resident loop — P1..P9 wired into one runnable process | planned |
+| P11 | the planner — a bounded self-prompt | planned |
+| P12 | nested loops — a parent driving a child | planned |
 | Pe | four tiny projects, each printing its own result | planned |
 | Pz | the clean-clone test | planned |
 
