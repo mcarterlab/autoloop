@@ -1,0 +1,8 @@
+# Store every text file with LF, whatever platform checked it out.
+# A public repo is read on unfamiliar machines; line endings should not be the
+# difference between a working clone and a broken one.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary

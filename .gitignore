@@ -1,0 +1,33 @@
+# Written BEFORE anything is staged. An ignore rule cannot un-stage a file
+# that is already in the index, so this file exists first for a reason.
+
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# --- Runtime state — produced by the loop, never part of the source --------
+# A clone that carried these would inherit another machine's queue, history
+# and generated files. The whole point of the clean-clone test is that the
+# checkout has none of it.
+*.log
+cache/
+artifacts/
+control.json
+status.json
+priority.json
+local.lock
+*.tmp
+*.bak
+
+# --- Secrets — never read, never printed, never committed ------------------
+.env
+auth.json
+.keys/
+models.local.json
+
+# --- Real work (this repo ships examples/, not projects/) ------------------
+projects/
