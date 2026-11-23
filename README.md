@@ -35,7 +35,7 @@ still marked `planned` are the rest of the walkthrough, landed in order.
 | P7 | the gate — the acceptance step that blocks | built |
 | P8 | failure feedback — the verdict rides into the next attempt | built |
 | P9 | the attempt cap — block and stop (the ceiling) | built |
-| P10 | the resident loop — P1..P9 wired into one runnable process | planned |
+| P10 | the resident loop — P1..P9 wired into one runnable process | built |
 | P11 | the planner — a bounded self-prompt | planned |
 | P12 | nested loops — a parent driving a child | planned |
 | Pe | four tiny projects, each printing its own result | planned |
@@ -56,11 +56,15 @@ The suite runs against a mock endpoint, so it needs **no model running**:
 
     .venv/Scripts/python -m unittest discover -s tests -v
 
-## Run the loop on an example
+## Run the loop
 
-*(lands with P8/P9 — the resident loop that ties the phases together)*
+    .venv/Scripts/python -m autoloop.watcher --projects projects
+    .venv/Scripts/python -m autoloop.watcher --root <a-project-dir> --mock <reply.py>
 
-    .venv/Scripts/python -m autoloop.watcher --root examples/p1-succeed
+`--mock` serves a scripted reply from an in-process stub endpoint, so the loop
+runs with **no model and no network** — the same way the tests run. Without it,
+the loop calls whatever `endpoint` the project's `config.yaml` names. The
+runnable example projects land in **Pe**.
 
 ## Layout
 
