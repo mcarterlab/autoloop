@@ -1,0 +1,12 @@
+# examples/ceiling — a unit the gate can never pass, stopped at the attempt cap.
+#
+# The model keeps writing the same artifact; the gate keeps refusing it. After
+# `stall_pause_after` failed attempts in a row the loop writes BLOCKED.md and
+# stops — the ceiling. The task is left queued, so fixing it and deleting
+# BLOCKED.md is how you let the loop try again.
+
+model: stub
+require_write: true
+stall_pause_after: 3
+
+gate_command: python tools/gate.py

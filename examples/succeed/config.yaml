@@ -1,0 +1,12 @@
+# examples/succeed — the smallest project that PASSES its own gate.
+#
+# A *project* is a directory with this file plus next.md / state.md. The loop reads
+# next.md, runs the top task, writes the artifact the model emits, then runs
+# gate_command: exit 0 advances the task, non-zero refuses it and leaves it queued.
+
+model: stub                 # the mock endpoint answers whatever name it is asked for
+require_write: true         # a run must land a file to count as done
+stall_pause_after: 3        # the attempt cap: 3 failed attempts, then BLOCKED
+
+# The gate is a command run in this project's directory. `python` must be on PATH.
+gate_command: python tools/gate.py

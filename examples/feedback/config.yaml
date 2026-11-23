@@ -1,0 +1,12 @@
+# examples/feedback — a refused gate, and the verdict that rides forward.
+#
+# The first attempt writes an artifact the gate refuses; the refusal is written to
+# artifacts/VERIFY.md. The SECOND attempt is handed that verdict as a
+# `### FAILED LAST TIME` block — a different question — and writes what the gate
+# asked for. You can watch the verdict change the next attempt.
+
+model: stub
+require_write: true
+stall_pause_after: 3
+
+gate_command: python tools/gate.py

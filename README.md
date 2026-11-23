@@ -38,7 +38,7 @@ still marked `planned` are the rest of the walkthrough, landed in order.
 | P10 | the resident loop — P1..P9 wired into one runnable process | built |
 | P11 | the planner — a bounded self-prompt | planned |
 | P12 | nested loops — a parent driving a child | planned |
-| Pe | four tiny projects, each printing its own result | planned |
+| Pe | four tiny projects, each printing its own result | built |
 | Pz | the clean-clone test | planned |
 
 Commit subjects: `P<n>: <the behaviour>`, e.g.
@@ -56,21 +56,35 @@ The suite runs against a mock endpoint, so it needs **no model running**:
 
     .venv/Scripts/python -m unittest discover -s tests -v
 
-## Run the loop
+## Run the loop on an example
 
-    .venv/Scripts/python -m autoloop.watcher --projects projects
-    .venv/Scripts/python -m autoloop.watcher --root <a-project-dir> --mock <reply.py>
+Each example is a small project. `--mock` serves a scripted reply from an
+in-process stub endpoint, so this needs **no model and no network** — the same
+way the tests run:
 
-`--mock` serves a scripted reply from an in-process stub endpoint, so the loop
-runs with **no model and no network** — the same way the tests run. Without it,
-the loop calls whatever `endpoint` the project's `config.yaml` names. The
-runnable example projects land in **Pe**.
+    .venv/Scripts/python -m autoloop.watcher --root examples/succeed --mock examples/succeed/mock.py
+
+Run without `--mock` and the loop calls whatever `endpoint` the project's
+`config.yaml` names (a real model server), which is how this box runs it.
+
+| example | what it shows |
+| --- | --- |
+| `examples/succeed` | one task, one artifact, the gate accepts it, the task advances |
+| `examples/feedback` | the gate refuses the first attempt; its verdict rides into the second, which passes |
+| `examples/ceiling` | a unit the gate can never pass — blocked and stopped at the attempt cap |
+| `examples/slice` | the whole pipeline in one task, no gate |
+
+Running an example consumes its queued task and writes its own `history.md`,
+`artifacts/` and (if it trips the cap) `BLOCKED.md` — all ignored. Restore the
+shipped state with `git checkout -- examples/<name>` and remove the generated
+files.
 
 ## Layout
 
     autoloop/           the engine (one module per behaviour, in phase order)
     tests/              one test module per phase
     examples/           four tiny projects, each demonstrating one behaviour
+    tools/              clean-clone-test.sh — the drill in `Pz`
     README.md           this file
     LICENSE             MIT
 

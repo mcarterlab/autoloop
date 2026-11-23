@@ -1,0 +1,6 @@
+# examples/slice — the whole loop in one task, with no gate.
+#
+# The minimum: a project, a queued task, and a model that writes one file. Nothing
+# blocks, nothing loops — it just runs the pipeline end to end.
+
+model: stub

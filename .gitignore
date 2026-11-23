@@ -31,3 +31,8 @@ models.local.json
 
 # --- Real work (this repo ships examples/, not projects/) ------------------
 projects/
+
+# --- Example runtime state — running an example writes its own; not source --
+examples/**/history.md
+examples/**/BLOCKED.md
+examples/**/next.md.bak
