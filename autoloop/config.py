@@ -50,6 +50,7 @@ DEFAULTS = {
     "state_max_chars": 12000,
     "keep_last_n_sections": 1,
     "summarize_model": None,   # null = same as `model`
+    "loop_max_runs": 1000,     # hard ceiling on a task's REPEAT: N
     # --- what a run may touch ------------------------------------------------
     "allowed_dirs": [],        # [] = the project dir and its artifacts/
     "context_files": [],       # globs read off disk and injected before the task
