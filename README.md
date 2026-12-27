@@ -72,6 +72,30 @@ Installing the package itself is optional: `pip install -e .` adds `requires-pyt
 enforcement and lets you run it from anywhere. The loop works straight from the
 checkout either way.
 
+## On Linux
+
+The engine is portable — the only OS-specific line in it is a Windows no-console flag,
+guarded by `os.name` — and CI runs the full suite on `ubuntu-latest`, Python 3.10–3.13;
+that badge is the Linux proof. The walkthrough output in
+[docs/first-project.md](docs/first-project.md) was captured on ubuntu.
+
+What you need: Python **3.8+** and its venv module. On Debian/Ubuntu:
+
+    sudo apt install python3 python3-venv
+    python3 -m venv .venv
+    .venv/bin/python -m pip install -r requirements.txt
+
+Two names to know:
+
+- The commands in the docs say `python`. On a stock distro the binary is `python3` —
+  use `python3` everywhere, or `sudo apt install python-is-python3` to get the name the
+  docs use.
+- `gate_command` is an ordinary command run **with no shell**, so
+  `gate_command: python tools/gate.py` resolves `python` from your PATH. On a stock
+  distro write `gate_command: python3 tools/gate.py`.
+
+Everything else — the suite, the examples, the walkthrough — is identical.
+
 ## Test it
 
 The suite runs against a mock endpoint, so it needs **no model and no network** — 171

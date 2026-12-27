@@ -89,10 +89,10 @@ Then, from the repo root:
 
     python -m autoloop.watcher --root demo --mock demo/mock.py
 
-    mock endpoint at http://127.0.0.1:56211/v1 (demo/mock.py)
+    mock endpoint at http://127.0.0.1:44397/v1 (demo/mock.py)
     demo: running — Write artifacts/index.html: a single self-contained page titled "Hello, autoloop
     demo: wrote ['index.html']
-    demo: RUN ['python', 'tools/gate.py'] (cwd ...\demo)
+    demo: RUN ['python', 'tools/gate.py'] (cwd demo)
     demo: GATE exit 0
     demo: done — Write artifacts/index.html: a single self-contained page titled "Hello, autoloop
     loop finished — 1 task(s) run
@@ -131,15 +131,22 @@ for a `<footer>` the reply never carries.
 
 Put the task back in `next.md` and run again:
 
-    demo: running — Write artifacts/index.html: ...
+    demo: running — Write artifacts/index.html: a single self-contained page titled "Hello, autoloop
     demo: wrote ['index.html']
-    demo: RUN ['python', 'tools/gate.py'] (cwd ...\demo)
+    demo: RUN ['python', 'tools/gate.py'] (cwd demo)
     demo: GATE exit 1
     demo: FAILED (attempt 1/3) — gate refused: gate REFUSED (exit 1): gate: the page has no <footer>
-    demo: running — Write artifacts/index.html: ...
-    demo: FAILED (attempt 2/3) — gate refused: ... gate: the page has no <footer>
-    demo: FAILED (attempt 3/3) — gate refused: ... gate: the page has no <footer>
-    demo: BLOCKED — 3 attempt(s) failed in a row: gate refused: ... no <footer>
+    demo: running — Write artifacts/index.html: a single self-contained page titled "Hello, autoloop
+    demo: wrote ['index.html']
+    demo: RUN ['python', 'tools/gate.py'] (cwd demo)
+    demo: GATE exit 1
+    demo: FAILED (attempt 2/3) — gate refused: gate REFUSED (exit 1): gate: the page has no <footer>
+    demo: running — Write artifacts/index.html: a single self-contained page titled "Hello, autoloop
+    demo: wrote ['index.html']
+    demo: RUN ['python', 'tools/gate.py'] (cwd demo)
+    demo: GATE exit 1
+    demo: FAILED (attempt 3/3) — gate refused: gate REFUSED (exit 1): gate: the page has no <footer>
+    demo: BLOCKED — 3 attempt(s) failed in a row: gate refused: gate REFUSED (exit 1): gate: the page has no <footer>
     loop finished — 3 task(s) run
 
 Three things just happened, and they are the reason the tool exists:
@@ -156,9 +163,8 @@ Three things just happened, and they are the reason the tool exists:
     # BLOCKED.md
     # BLOCKED — demo
 
-    blocked: 2026-12-27T00:52:30Z
-    reason: 3 attempt(s) failed in a row: gate refused: gate REFUSED (exit 1):
-            gate: the page has no <footer>
+    blocked: 2026-12-27T02:36:14Z
+    reason: 3 attempt(s) failed in a row: gate refused: gate REFUSED (exit 1): gate: the page has no <footer>
 
     The loop stopped this project's queue at the attempt cap. Fix the
     unit and delete this file to let the loop run it again.
@@ -183,7 +189,7 @@ a real page:
     demo: running — Write artifacts/index.html: a single self-contained page titled "Hello, autoloop
     demo: 'artifacts/index.html' carries an 'artifacts/' prefix — treated as relative to artifacts/
     demo: wrote ['index.html']
-    demo: RUN ['python', 'tools/gate.py'] (cwd ...\demo)
+    demo: RUN ['python', 'tools/gate.py'] (cwd demo)
     demo: GATE exit 0
     demo: done — Write artifacts/index.html: a single self-contained page titled "Hello, autoloop
     loop finished — 1 task(s) run
@@ -199,7 +205,6 @@ and `artifacts/index.html` held:
     </head>
     <body>
         <h1>Hello, autoloop</h1>
-        <p>This is a single self-contained page titled "Hello, autoloop" with one paragraph inside.</p>
     </body>
     </html>
 
