@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="948" height="274" viewBox="0 0 948 274" role="img" aria-label="A real autoloop run: the gate refuses the first attempt, its verdict rides into the second, which passes.">
+  <title>autoloop — examples/feedback, a real run</title>
+  <style>
+    .mono { font-family: "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 10px; white-space: pre; }
+    .title { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 12px; fill: #8b98a5; }
+  </style>
+  <rect width="948" height="274" rx="10" fill="#0f1419"/>
+  <rect width="948" height="46" rx="10" fill="#1a2129"/>
+  <rect y="36" width="948" height="10" fill="#1a2129"/>
+  <circle cx="22" cy="23" r="5.5" fill="#ff5f57"/>
+  <circle cx="42" cy="23" r="5.5" fill="#febc2e"/>
+  <circle cx="62" cy="23" r="5.5" fill="#28c840"/>
+  <text x="474.0" y="27" text-anchor="middle" class="title">autoloop · examples/feedback — refuted once, then passed</text>
+  <text x="22" y="74" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#c8d2dc">mock endpoint at http://127.0.0.1:50319/v1 (examples/feedback/mock.py)</tspan></text><text x="22" y="90" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#8fd6ff">feedback: running — Write artifacts/hello.txt containing: hello, autoloop  and  VERSION: 2</tspan></text><text x="22" y="106" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#8fd6ff">feedback: wrote [&#x27;hello.txt&#x27;]</tspan></text><text x="22" y="122" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#8fd6ff">feedback: RUN [&#x27;python&#x27;, &#x27;tools/gate.py&#x27;] (cwd examples\feedback)</tspan></text><text x="22" y="138" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#ff8a80">feedback: GATE exit 1</tspan></text><text x="22" y="154" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#ff8a80">feedback: FAILED (attempt 1/3) — gate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2</tspan></text><text x="22" y="170" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#8fd6ff">feedback: running — Write artifacts/hello.txt containing: hello, autoloop  and  VERSION: 2</tspan></text><text x="22" y="186" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#8fd6ff">feedback: wrote [&#x27;hello.txt&#x27;]</tspan></text><text x="22" y="202" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#8fd6ff">feedback: RUN [&#x27;python&#x27;, &#x27;tools/gate.py&#x27;] (cwd examples\feedback)</tspan></text><text x="22" y="218" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#9ccc65">feedback: GATE exit 0</tspan></text><text x="22" y="234" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#9ccc65">feedback: done — Write artifacts/hello.txt containing: hello, autoloop  and  VERSION: 2</tspan></text><text x="22" y="250" class="mono"><tspan fill="#5d6b7a">[2026-12-27 02:34:37] </tspan><tspan fill="#9ccc65">loop finished — 2 task(s) run</tspan></text>
+  <line x1="22" y1="264" x2="31" y2="264" stroke="#c8d2dc" stroke-width="1.5"/>
+</svg>

@@ -40,6 +40,11 @@ attempt instead of being lost.
 
 A real run — `examples/feedback`, where the gate refuses the first attempt:
 
+![A real autoloop run: the gate refuses attempt 1, its verdict rides into attempt 2, which passes](docs/run-feedback.svg)
+
+The picture is a still of that run's actual output, captured from this checkout — the
+same lines as the text below, not a mock-up. The text, because you may want to copy it:
+
     feedback: running — Write artifacts/hello.txt containing: hello, autoloop  and  VERSION: 2
     feedback: wrote ['hello.txt']
     feedback: RUN ['python', 'tools/gate.py']
