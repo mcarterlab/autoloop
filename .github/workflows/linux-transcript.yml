@@ -78,20 +78,20 @@ jobs:
             echo "=== step 2: python -m autoloop.watcher --root demo --mock demo/mock.py"
             python -m autoloop.watcher --root demo --mock demo/mock.py
             echo
-            echo "=== artifacts on disk"
-            ls artifacts/
+            echo "=== demo/artifacts on disk"
+            ls demo/artifacts/
             echo
-            echo "=== artifacts/index.html"
-            cat artifacts/index.html
+            echo "=== demo/artifacts/index.html"
+            cat demo/artifacts/index.html
             echo
-            echo "=== history.md"
-            cat history.md
+            echo "=== demo/history.md"
+            cat demo/history.md
             echo
-            echo "=== next.md after the run"
-            cat next.md
+            echo "=== demo/next.md after the run"
+            cat demo/next.md
             echo
-            echo "=== state.md after the run"
-            cat state.md
+            echo "=== demo/state.md after the run"
+            cat demo/state.md
           } > /tmp/transcript.md 2>&1
           echo "--- captured ---"
           cat /tmp/transcript.md
@@ -126,6 +126,7 @@ jobs:
           tail -30 /tmp/transcript.md
 
       - name: publish the transcript
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: linux-transcript
