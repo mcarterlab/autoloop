@@ -104,10 +104,10 @@ jobs:
           from pathlib import Path
           gate = Path("demo/tools/gate.py")
           text = gate.read_text(encoding="utf-8")
-          anchor = '          if "<title>" not in text:\n'
-          footer = ('          if "<footer>" not in text:\n'
-                    '              print("gate: the page has no <footer>")\n'
-                    '              sys.exit(1)\n')
+          anchor = 'if "<title>" not in text:\n'
+          footer = ('if "<footer>" not in text:\n'
+                    '    print("gate: the page has no <footer>")\n'
+                    '    sys.exit(1)\n')
           assert anchor in text
           gate.write_text(text.replace(anchor, footer + anchor), encoding="utf-8")
           queue = Path("demo/next.md")
