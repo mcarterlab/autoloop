@@ -19,7 +19,7 @@ artifacts/
 control.json
 status.json
 priority.json
-local.lock
+watcher.lock
 *.tmp
 *.bak
 
@@ -31,6 +31,14 @@ models.local.json
 
 # --- Real work (this repo ships examples/, not projects/) ------------------
 projects/
+
+# --- Examples are source; the walkthrough's scratch project is not -------------
+#
+# examples/ is committed and its runtime output is ignored below. `demo/` is the
+# folder docs/first-project.md has you BUILD — running it consumes next.md and
+# writes history.md, so it can never be source. Ignoring the whole name keeps the
+# walkthrough from dirtying the checkout of whoever followed it.
+demo/
 
 # --- Example runtime state — running an example writes its own; not source --
 examples/**/history.md

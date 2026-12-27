@@ -1,3 +1,0 @@
-model: stub                      # a stand-in now; a real model name later
-gate_command: python tools/gate.py
-stall_pause_after: 3             # the ceiling: 3 failures in a row → blocked
