@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autoloop"
+version = "0.1.0"
+description = "A file-based build loop that gates a model's output and refuses to advance until it proves itself"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Matthew Carter" }]
+keywords = ["llm", "agent", "build", "loop", "gate", "local-models"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Build Tools",
+]
+dependencies = [
+    "requests>=2.31",
+    "PyYAML>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/mcarterlab/autoloop"
+
+[tool.setuptools]
+packages = ["autoloop"]
