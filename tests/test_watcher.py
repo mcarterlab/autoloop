@@ -147,6 +147,40 @@ class TestLoop(unittest.TestCase):
             self.assertIn("REPLIED-WITHOUT-A-WRITE", hist)
             self.assertEqual(stub.calls, 2, "one rejected attempt, one good one")
 
+    def test_a_seed_md_becomes_the_first_task_and_retires(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpd = Path(tmp)
+            stub = serve(GOOD)
+            try:
+                project = make_project(tmpd, "seeded", gate=True)
+                project.next.write_text("", encoding="utf-8")          # a fresh, empty queue
+                project.seed.write_text("Write artifacts/out.txt\n", encoding="utf-8")
+                loop = w.Loop([tmpd], endpoint=stub.base_url)
+                self.assertEqual(loop.run(), 1, "the seeded task ran")
+            finally:
+                stub.stop()
+            self.assertTrue(project.seed_done.exists(), "seed.md retired as seed.done")
+            self.assertFalse(project.seed.exists())
+            self.assertFalse(q.has_work(project), "the queue drained, so the seed became a task")
+            self.assertIn("GATE PASS", project.history.read_text(encoding="utf-8"))
+
+    def test_a_seed_md_never_clobbers_a_live_queue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpd = Path(tmp)
+            stub = serve(GOOD)
+            try:
+                project = make_project(tmpd, "seeded", gate=False)
+                project.seed.write_text("something else entirely\n", encoding="utf-8")
+                loop = w.Loop([tmpd], endpoint=stub.base_url)
+                self.assertEqual(loop.run(), 1, "the queued task ran, not the seed")
+            finally:
+                stub.stop()
+            self.assertTrue(project.seed.exists(), "the seed waits for an empty queue")
+            self.assertFalse(project.seed_done.exists())
+            self.assertNotIn("something else entirely",
+                             project.history.read_text(encoding="utf-8"),
+                             "the seed's text was never run")
+
     def test_the_loop_scans_a_directory_of_projects(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmpd = Path(tmp)

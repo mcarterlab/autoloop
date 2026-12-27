@@ -34,7 +34,7 @@ from .config import Project
 from .gate import gate, verify
 from .model import chat
 from .prompt import build_messages
-from .queue import drop_ran_task, requeue_loop, task_label, tasks
+from .queue import drop_ran_task, migrate_seed, requeue_loop, task_label, tasks
 from .util import atomic_write, log, now_iso, read_text
 
 # The gate's measured verdict lives here between a refusal and the next attempt.
@@ -122,6 +122,11 @@ class Loop:
                 # its parent, never by the main scan. P12.)
                 log(f"{project.slug}: paused — skipped")
                 continue
+            # A `seed.md` is a one-time first task: it becomes next.md and retires as
+            # seed.done. It ran in the queue module and its tests — and nothing called
+            # it, so a fresh project seeded itself and sat there empty. Once per turn,
+            # after the operator's pause and block have had their say.
+            migrate_seed(project)
             while True:
                 if blocked(project):
                     break

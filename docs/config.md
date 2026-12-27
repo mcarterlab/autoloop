@@ -15,6 +15,7 @@ config that silently does nothing is the worst failure a config can have:
       config.yaml     this contract
       next.md         the queue                       (required in practice)
       state.md        accumulated memory              (required in practice)
+      seed.md         a one-time first task           (optional; becomes next.md, then seed.done)
       history.md      append-only log                 (the loop writes it)
       artifacts/      everything a run wrote          (the loop writes it)
       tools/          your gate and checkers          (you write them)
@@ -24,6 +25,12 @@ config that silently does nothing is the worst failure a config can have:
 
 The loop never reads your source tree. What it reads is `next.md`, `state.md`,
 `config.yaml`, `control.json`, the plan file, and any `context_files` globs you name.
+
+`seed.md` is the one exception to "the queue is `next.md`": if it exists and the queue
+is empty, its text becomes the first queued task and the file is renamed `seed.done`.
+It never clobbers a live queue, and the rename happens only after `next.md` holds the
+task — a crash mid-migration just retries next run. It is a convenience for handing a
+fresh project its first instruction; there is no config key for it.
 
 ## Route — which model, and how to reach it
 
