@@ -32,6 +32,13 @@ are for). Tests live next to the behaviour they pin: `tests/test_<module>.py`.
 `docs/config.md` is the contract; if you add or drop a config key, update it in the same
 commit. `README.md`'s phase table is the commit list — if you add a phase, add its row.
 
+`docs/first-project.md` is checked, not trusted: `.github/workflows/walkthrough.yml`
+rebuilds the walkthrough's project on a clean runner and asserts the three outcomes the
+doc prints (the accepted run, the three refusals carrying the gate's verdict, the cap
+writing `BLOCKED`). Change the engine's steps or the doc's steps and that job tells you —
+a red walkthrough means the doc has started lying. It also re-captures the terminal
+transcript the doc quotes: dispatch it from the Actions tab and download the artifact.
+
 ## Reporting a bug
 
 Include: what you ran, the project's `config.yaml`, the loop's output, and whether you

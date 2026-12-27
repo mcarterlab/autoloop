@@ -1,0 +1,169 @@
+name: walkthrough
+
+# docs/first-project.md is a promise: follow six steps and you end up with a project
+# whose gate refuses and whose cap stops it. Until this workflow existed, that promise
+# was checked by hand, once, on the night it was written — and a doc that is never run
+# is a doc that rots. This job rebuilds the walkthrough's project from scratch on a
+# clean ubuntu runner and ASSERTS the three outcomes the doc prints, so a change to the
+# engine (or to the doc) that breaks the promise turns this red.
+#
+# It also re-captures the terminal transcript the doc quotes, so the pasted output can
+# be regenerated instead of typed: run the workflow from the Actions tab and download
+# the `walkthrough-transcript` artifact.
+#
+# The steps below are a deliberate copy of the doc's steps. Two copies is the cost of
+# checking the first one; the alternative is zero copies checked.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [docs/first-project.md, autoloop/**, requirements.txt, .github/workflows/walkthrough.yml]
+  push:
+    branches: [master, main]
+    paths: [docs/first-project.md, autoloop/**, requirements.txt, .github/workflows/walkthrough.yml]
+
+jobs:
+  walkthrough:
+    name: first-project docs, run for real
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      # --- docs/first-project.md: the project, exactly as the doc builds it --------
+      - name: step 1 — make the folder the doc says to make
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib
+          root = pathlib.Path("demo")
+          (root / "tools").mkdir(parents=True, exist_ok=True)
+          (root / "config.yaml").write_text(
+              "model: stub                      # a stand-in now; a real model name later\n"
+              "gate_command: python tools/gate.py\n"
+              "stall_pause_after: 3             # the ceiling: 3 failures in a row -> blocked\n",
+              encoding="utf-8")
+          (root / "next.md").write_text(
+              "## TASK\n"
+              'Write artifacts/index.html: a single self-contained page titled "Hello, autoloop".\n',
+              encoding="utf-8")
+          (root / "state.md").write_text("# STATE\n\n(nothing yet)\n", encoding="utf-8")
+          (root / "tools" / "gate.py").write_text(
+              "# The gate: exit 0 accepts the run, non-zero REFUSES it and leaves the task queued.\n"
+              "import sys\n"
+              "from pathlib import Path\n"
+              "\n"
+              'page = Path("artifacts/index.html")\n'
+              "if not page.is_file():\n"
+              '    print("gate: artifacts/index.html is missing")\n'
+              "    sys.exit(1)\n"
+              'text = page.read_text(encoding="utf-8")\n'
+              'if "<title>" not in text:\n'
+              '    print("gate: no <title>")\n'
+              "    sys.exit(1)\n"
+              'if "</html>" not in text.strip()[-40:]:\n'
+              '    print("gate: the page is cut off — it does not end with </html>")\n'
+              "    sys.exit(1)\n"
+              'print("gate: PASS")\n'
+              "sys.exit(0)\n",
+              encoding="utf-8")
+          (root / "mock.py").write_text(
+              "HTML = (\"## ARTIFACT index.html\\n\"\n"
+              "        \"<!DOCTYPE html>\\n\"\n"
+              '        "<html lang=\\"en\\">\\n"\n'
+              '        "<head><title>Hello, autoloop</title></head>\\n"\n'
+              '        "<body><h1>Hello, autoloop</h1></body>\\n"\n'
+              '        "</html>\\n"\n'
+              '        "## END_ARTIFACT\\n"\n'
+              '        "TASK_COMPLETE\\n")\n'
+              "\n"
+              "def reply(body):\n"
+              "    return HTML\n",
+              encoding="utf-8")
+          PY
+          echo "built demo/ exactly as docs/first-project.md describes"
+
+      # --- step 2: the stand-in model, the passing gate ---------------------------
+      - name: step 2 — the mock pass the doc prints
+        run: |
+          set -euo pipefail
+          OUT="$(python -m autoloop.watcher --root demo --mock demo/mock.py 2>&1)"
+          echo "$OUT"
+          {
+            echo "=== step 2: python -m autoloop.watcher --root demo --mock demo/mock.py"
+            echo "$OUT"
+            echo
+            echo "=== demo/artifacts/index.html"
+            cat demo/artifacts/index.html
+            echo
+            echo "=== demo/history.md"
+            cat demo/history.md
+          } > "$RUNNER_TEMP/transcript.md"
+          # The doc's first run promises four things. Assert every one.
+          grep -q "wrote \['index.html'\]" <<<"$OUT" || { echo "FAIL: the reply's ARTIFACT block was not written"; exit 1; }
+          grep -q "RUN \['python', 'tools/gate.py'\] (cwd demo)" <<<"$OUT" || { echo "FAIL: the gate did not run as a command in the project dir"; exit 1; }
+          grep -q "GATE exit 0" <<<"$OUT" || { echo "FAIL: the gate did not accept the artifact"; exit 1; }
+          grep -q "done — " <<<"$OUT" || { echo "FAIL: the passing task did not leave the queue"; exit 1; }
+          grep -q "1 task(s) run" <<<"$OUT" || { echo "FAIL: the loop did not stop after draining"; exit 1; }
+          test -f demo/artifacts/index.html || { echo "FAIL: no artifact on disk"; exit 1; }
+          echo "step 2 OK: accepted, advanced, stopped"
+
+      # --- step 3: a stricter gate, and the ceiling that stops the night ----------
+      - name: step 3 — the refusal and BLOCKED the doc prints
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib
+          # The doc's step 3: a <footer> check the reply never carries.
+          gate = pathlib.Path("demo/tools/gate.py")
+          text = gate.read_text(encoding="utf-8")
+          anchor = 'if "<title>" not in text:\n'
+          footer = ('if "<footer>" not in text:\n'
+                    '    print("gate: the page has no <footer>")\n'
+                    '    sys.exit(1)\n')
+          assert anchor in text, "the doc's step-3 anchor moved; update docs/first-project.md"
+          gate.write_text(text.replace(anchor, footer + anchor), encoding="utf-8")
+          # Put the task back, as the doc says to.
+          pathlib.Path("demo/next.md").write_text(
+              "## TASK\n"
+              'Write artifacts/index.html: a single self-contained page titled "Hello, autoloop".\n',
+              encoding="utf-8")
+          PY
+          OUT="$(python -m autoloop.watcher --root demo --mock demo/mock.py 2>&1)"
+          echo "$OUT"
+          {
+            echo
+            echo "=== step 3: python -m autoloop.watcher --root demo --mock demo/mock.py"
+            echo "$OUT"
+            echo
+            echo "=== demo/BLOCKED.md"
+            cat demo/BLOCKED.md
+          } >> "$RUNNER_TEMP/transcript.md"
+          # The doc promises: three refusals, the verdict name in each, then the cap.
+          test "$(grep -c 'GATE exit 1' <<<"$OUT")" = "3" || { echo "FAIL: expected 3 refused attempts"; exit 1; }
+          for n in 1 2 3; do
+            grep -q "FAILED (attempt $n/3) — gate refused:" <<<"$OUT" \
+              || { echo "FAIL: attempt $n did not carry the gate's verdict"; exit 1; }
+          done
+          grep -q "BLOCKED — 3 attempt(s) failed in a row" <<<"$OUT" || { echo "FAIL: the ceiling did not trip"; exit 1; }
+          grep -q "3 task(s) run" <<<"$OUT" || { echo "FAIL: the loop did not stop at the cap"; exit 1; }
+          test -f demo/BLOCKED.md || { echo "FAIL: no BLOCKED.md written"; exit 1; }
+          grep -q 'titled "Hello, autoloop"' demo/next.md \
+            || { echo "FAIL: the blocked task did not stay queued"; exit 1; }
+          echo "step 3 OK: refused 3x with its verdict, blocked, left the task queued"
+
+      - name: publish the captured transcript
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walkthrough-transcript
+          path: ${{ runner.temp }}/transcript.md
+          if-no-files-found: warn
