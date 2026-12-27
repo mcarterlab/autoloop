@@ -1,0 +1,132 @@
+name: linux-transcript
+
+on:
+  workflow_dispatch:
+
+jobs:
+  transcript:
+    name: reproduce first-project on ubuntu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      # --- docs/first-project.md, step 1: make the folder --------------------
+      - name: demo project, exactly as the doc says
+        run: |
+          set -euo pipefail
+          mkdir -p demo/tools
+          cat > demo/config.yaml <<'EOF'
+          model: stub                      # a stand-in now; a real model name later
+          gate_command: python tools/gate.py
+          stall_pause_after: 3             # the ceiling: 3 failures in a row → blocked
+          EOF
+          cat > demo/next.md <<'EOF'
+          ## TASK
+          Write artifacts/index.html: a single self-contained page titled "Hello, autoloop".
+          EOF
+          cat > demo/state.md <<'EOF'
+          # STATE
+
+          (nothing yet)
+          EOF
+          cat > demo/tools/gate.py <<'EOF'
+          # The gate: exit 0 accepts the run, non-zero REFUSES it and leaves the task queued.
+          import sys
+          from pathlib import Path
+
+          page = Path("artifacts/index.html")
+          if not page.is_file():
+              print("gate: artifacts/index.html is missing")
+              sys.exit(1)
+          text = page.read_text(encoding="utf-8")
+          if "<title>" not in text:
+              print("gate: no <title>")
+              sys.exit(1)
+          if "</html>" not in text.strip()[-40:]:
+              print("gate: the page is cut off — it does not end with </html>")
+              sys.exit(1)
+          print("gate: PASS")
+          sys.exit(0)
+          EOF
+          cat > demo/mock.py <<'EOF'
+          HTML = ("## ARTIFACT index.html\n"
+                  "<!DOCTYPE html>\n"
+                  "<html lang=\"en\">\n"
+                  "<head><title>Hello, autoloop</title></head>\n"
+                  "<body><h1>Hello, autoloop</h1></body>\n"
+                  "</html>\n"
+                  "## END_ARTIFACT\n"
+                  "TASK_COMPLETE\n")
+
+          def reply(body):
+              return HTML
+          EOF
+
+      # --- step 2: first run with the stand-in --------------------------------
+      - name: step 2 — mock pass
+        run: |
+          {
+            echo "=== step 2: python -m autoloop.watcher --root demo --mock demo/mock.py"
+            python -m autoloop.watcher --root demo --mock demo/mock.py
+            echo
+            echo "=== artifacts on disk"
+            ls artifacts/
+            echo
+            echo "=== artifacts/index.html"
+            cat artifacts/index.html
+            echo
+            echo "=== history.md"
+            cat history.md
+            echo
+            echo "=== next.md after the run"
+            cat next.md
+            echo
+            echo "=== state.md after the run"
+            cat state.md
+          } > /tmp/transcript.md 2>&1
+          echo "--- captured ---"
+          cat /tmp/transcript.md
+
+      # --- step 3: make the gate stricter, put the task back, watch it stop ---
+      - name: step 3 — the gate refuses, the ceiling stops it
+        run: |
+          set -euo pipefail
+          python - <<'EOF'
+          from pathlib import Path
+          gate = Path("demo/tools/gate.py")
+          text = gate.read_text(encoding="utf-8")
+          anchor = '          if "<title>" not in text:\n'
+          footer = ('          if "<footer>" not in text:\n'
+                    '              print("gate: the page has no <footer>")\n'
+                    '              sys.exit(1)\n')
+          assert anchor in text
+          gate.write_text(text.replace(anchor, footer + anchor), encoding="utf-8")
+          queue = Path("demo/next.md")
+          queue.write_text('## TASK\n'
+                           'Write artifacts/index.html: a single self-contained page titled "Hello, autoloop".\n',
+                           encoding="utf-8")
+          EOF
+          {
+            echo "=== step 3: python -m autoloop.watcher --root demo --mock demo/mock.py"
+            python -m autoloop.watcher --root demo --mock demo/mock.py
+            echo
+            echo "=== BLOCKED.md"
+            cat demo/BLOCKED.md
+          } >> /tmp/transcript.md 2>&1
+          echo "--- captured ---"
+          tail -30 /tmp/transcript.md
+
+      - name: publish the transcript
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-transcript
+          path: /tmp/transcript.md
