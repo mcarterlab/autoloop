@@ -41,30 +41,20 @@ DEFAULTS = {
     "keep_alive": None,        # Ollama-only: "5m" / 0 / -1; null = Ollama's own
     "extra_body": {},          # merged into the request body (e.g. free-SKU tags)
     "retries": 2,
-    "backoff_base": 5,
     # --- the loop ------------------------------------------------------------
     "quiet_window_seconds": 3,
     "heartbeat_interval": 30,
-    "poll_interval": 5,
-    "max_parallel": 3,         # cloud-class projects only; local is one at a time
-    "state_max_chars": 12000,
-    "keep_last_n_sections": 1,
     "summarize_model": None,   # null = same as `model`
     "loop_max_runs": 1000,     # hard ceiling on a task's REPEAT: N
     # --- what a run may touch ------------------------------------------------
     "allowed_dirs": [],        # [] = the project dir and its artifacts/
     "context_files": [],       # globs read off disk and injected before the task
     "context_max_chars": 8000,
-    "run_commands": [],        # allowlisted command PREFIXES; [] = RUN step off
     "run_timeout": 30,
-    "run_max_steps": 3,
-    "run_max_output_chars": 2000,
     # --- acceptance ----------------------------------------------------------
     "verify_command": None,    # the project's own record checker; non-blocking
     "gate_command": None,      # the HARD gate; non-zero REFUSES the run
     "require_write": True,     # a run must land a file to count as done
-    "strict_edits": True,      # a refused EDITS block is not redeemed by a side artifact
-    "run_max_barren_steps": 3,
     "stall_pause_after": 3,    # consecutive FAILED runs before auto-pause (0 = off)
     # --- the planner ---------------------------------------------------------
     "planner": False,
@@ -151,6 +141,11 @@ class Project:
         if not isinstance(raw, dict):
             raise ValueError(f"{self.slug}: config.yaml is not a mapping")
         self.cfg = {**DEFAULTS, **raw}
+        # A key the engine does not read is a typo that silently does nothing —
+        # the worst failure a config can have. Say it out loud, once per load.
+        for key in sorted(set(raw) - set(DEFAULTS)):
+            log(f"{self.slug}: config.yaml: unknown key {key!r} — ignored "
+                f"(see docs/config.md for the contract)")
         if not self.cfg.get("summarize_model"):
             self.cfg["summarize_model"] = self.cfg["model"]
         self.state = directory / "state.md"

@@ -4,9 +4,9 @@ This is the step between a finished build and a promotion. The loop writes an
 artifact and verifies nothing; this harness decides whether a build is even
 structurally a candidate, before a human (or the gate) grades its `done_when`.
 
-    autoloop verify --file artifacts/src/index.html
-    autoloop verify --file artifacts/src/index.html --input artifacts/src/index.html.prev
-    autoloop verify --file artifacts/src/index.html --rules gate_rules.json --json
+    python -m autoloop.verify --file artifacts/src/index.html
+    python -m autoloop.verify --file artifacts/src/index.html --input artifacts/src/index.html.prev
+    python -m autoloop.verify --file artifacts/src/index.html --rules gate_rules.json --json
 
 Exit 0 = PASS, 1 = FAIL, 2 = the artifact does not exist.
 

@@ -156,5 +156,31 @@ class TestLock(unittest.TestCase):
             p.release_lock()
 
 
+class TestUnknownKeysAreAnnounced(unittest.TestCase):
+    """A key nothing reads is a typo that does nothing — it must be said aloud."""
+
+    def test_an_unknown_key_is_logged_and_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            import contextlib
+            import io
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                p = make_project(tmp, "gate_cmd: python tools/gate.py\nmodel: m\n")
+            said = buf.getvalue()
+            self.assertIn("gate_cmd", said)
+            self.assertIn("unknown key", said)
+            self.assertEqual(p.cfg["model"], "m")
+            self.assertIsNone(p.cfg["gate_command"])  # the typo did NOT set the gate
+
+    def test_a_clean_config_says_nothing_about_keys(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            import contextlib
+            import io
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                make_project(tmp, "model: m\ngate_command: python tools/gate.py\n")
+            self.assertNotIn("unknown key", buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
