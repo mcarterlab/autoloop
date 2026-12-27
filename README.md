@@ -291,6 +291,9 @@ install steps above, runs the suite and runs the loop on an example — then say
     examples/           five tiny projects, each demonstrating one behaviour
     docs/               the walkthrough, the config reference, troubleshooting
     tools/              clean-clone-test.sh — the drill in Pz
+    pyproject.toml      packaging; `pip install -e .` (optional, the checkout works)
+    .github/workflows/  the suite on 3.10–3.13 + Windows, and a manual Linux walkthrough
+    CONTRIBUTING.md     what a good change here looks like
     LICENSE             MIT
 
 ## Licence
