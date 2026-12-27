@@ -261,8 +261,9 @@ Exit is 0 only on a passing gate (1 = ran but not passing, 2 = refused).
   keys that existed for those **are not in this engine** — name one and it is reported
   and ignored, never silently honoured. See [docs/config.md](docs/config.md).
 - **Not a daemon.** One process drains every queue it finds and exits. Schedule it;
-  don't expect it to sit and watch. (Also: don't point two processes at one project —
-  there is no runtime lock.)
+  don't expect it to sit and watch. Overlapping ticks are safe: a run holds the
+  project's `watcher.lock` for its turn, and a second tick on the same project says so
+  and skips it instead of racing the queue.
 - **Not multi-user, not a service.** One folder, one model slot per project.
 - **Not a sandbox.** Gate and verify commands are ordinary commands you configure, run
   with `shell=False`, with metacharacter tokens refused and path arguments confined to

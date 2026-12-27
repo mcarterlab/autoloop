@@ -181,6 +181,29 @@ class TestLoop(unittest.TestCase):
                              project.history.read_text(encoding="utf-8"),
                              "the seed's text was never run")
 
+    def test_a_second_worker_on_one_project_is_refused(self):
+        """The README tells you to schedule this. Two ticks overlapping must not race."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpd = Path(tmp)
+            project = make_project(tmpd, "busy", gate=False)
+            self.assertTrue(project.acquire_lock(), "a worker is already in this project")
+            stub = serve(GOOD)
+            try:
+                loop = w.Loop([tmpd], endpoint=stub.base_url)
+                self.assertEqual(loop.run(), 0, "the second worker ran nothing")
+                self.assertEqual(stub.calls, 0, "it did not even call the model")
+            finally:
+                stub.stop()
+            self.assertTrue(q.has_work(project), "the queue was left alone")
+            project.release_lock()
+
+            # The lock is what refused it, not something else: released, it drains.
+            stub2 = serve(GOOD)
+            try:
+                self.assertEqual(w.Loop([tmpd], endpoint=stub2.base_url).run(), 1)
+            finally:
+                stub2.stop()
+
     def test_the_loop_scans_a_directory_of_projects(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmpd = Path(tmp)

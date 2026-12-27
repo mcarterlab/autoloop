@@ -15,7 +15,9 @@ gate each get their own phase.
 """
 from __future__ import annotations
 
+import contextlib
 import os
+import threading
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -233,3 +235,39 @@ class Project:
             pass
         except OSError as exc:
             log(f"{self.slug}: could not remove lock: {exc}")
+
+    @contextlib.contextmanager
+    def lock_held(self):
+        """Hold this project for the duration of one loop turn.
+
+        Yields True when the lock is ours and False when another process holds a
+        live one — the caller skips the project, it does not wait. A crashed run
+        leaves its lock behind; the next loop finds it stale and takes it over.
+
+        While held, a background thread touches the file once per `heartbeat`, so a
+        lock cannot go stale merely because a model call is slow. That heartbeat is
+        the reason the lock is safe to take at all: without it, every run longer than
+        `staleness_threshold()` would have its lock stolen mid-flight by the next
+        cron tick, which is worse than no lock.
+        """
+        if not self.acquire_lock():
+            yield False
+            return
+        stop = threading.Event()
+        beat = max(0.05, float(self.cfg["heartbeat_interval"]))
+
+        def keep_fresh() -> None:
+            while not stop.wait(beat):
+                try:
+                    os.utime(self.lock, None)
+                except OSError:
+                    return
+
+        beater = threading.Thread(target=keep_fresh, name=f"lock-{self.slug}", daemon=True)
+        beater.start()
+        try:
+            yield True
+        finally:
+            stop.set()
+            beater.join(timeout=beat + 1.0)
+            self.release_lock()

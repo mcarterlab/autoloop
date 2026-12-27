@@ -69,13 +69,20 @@ OpenAI body.
 | --- | --- | --- |
 | `loop_max_runs` | `1000` | hard ceiling on `REPEAT: N` |
 | `stall_pause_after` | `3` | consecutive failures before the project is `BLOCKED`. `0` = off |
-| `quiet_window_seconds` | `3` | sizes the staleness window of `watcher.lock` (see the caveat) |
-| `heartbeat_interval` | `30` | same: `max(3×quiet, 2×heartbeat)` is how old a lock must be to be stolen |
+| `quiet_window_seconds` | `3` | the quiet half of the staleness window: a lock untouched for `max(3×quiet, 2×heartbeat)` seconds is abandoned |
+| `heartbeat_interval` | `30` | how often a held lock's mtime is refreshed, so a long model call is never mistaken for a dead worker |
 
-**Caveat, stated plainly:** the per-project lock exists and is tested, but this
-engine's worker does not take it — a single run drains its queues and exits. So: **do
-not point two watcher processes at the same project at the same time.** Use cron with a
-`flock`/single-instance guard, or one process per folder.
+**One writer per project.** A run takes `watcher.lock` for the whole of a project's turn
+and drops it when the turn ends. A second process that reaches the same project says
+`another worker holds watcher.lock — skipped` and leaves the queue alone — which is what
+makes an every-minute cron safe. A process that dies leaves its lock
+behind; the next run sees it older than the staleness window, logs
+`stale lock (age 812s) — taking over` and continues. That is the whole reason the lock is
+refreshed by a heartbeat: without it, any run longer than the window would have a *live*
+lock stolen from it.
+
+    myproj: another worker holds watcher.lock — skipped
+    myproj: stale lock (age 812s) — taking over
 
 ## What a run may touch
 

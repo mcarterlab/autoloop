@@ -122,27 +122,35 @@ class Loop:
                 # its parent, never by the main scan. P12.)
                 log(f"{project.slug}: paused — skipped")
                 continue
-            # A `seed.md` is a one-time first task: it becomes next.md and retires as
-            # seed.done. It ran in the queue module and its tests — and nothing called
-            # it, so a fresh project seeded itself and sat there empty. Once per turn,
-            # after the operator's pause and block have had their say.
-            migrate_seed(project)
-            while True:
-                if blocked(project):
-                    break
-                if tasks(project):
-                    if self.max_tasks and done >= self.max_tasks:
-                        return done
-                    self.run_task(project)
-                    done += 1
+            # One worker per project. The README tells the operator to schedule this
+            # on a timer; a tick that fires while the previous run is still in a slow
+            # model call is the normal way a file-based loop corrupts its own queue.
+            # The lock is taken for the whole turn and refreshed by a heartbeat, so
+            # "live" means live and "stale" means a dead process.
+            with project.lock_held() as mine:
+                if not mine:
+                    log(f"{project.slug}: another worker holds watcher.lock — skipped")
                     continue
-                if self.max_tasks and done >= self.max_tasks:
-                    break
-                # The queue is empty: a planner-enabled project (P11) may write its
-                # own next task. No task back -> done planning.
-                if not planner.maybe_plan(project, verdict=read_verdict(project),
-                                          last_task=self.last_task.get(project.slug, "")):
-                    break
+                # A `seed.md` is a one-time first task: it becomes next.md and retires
+                # as seed.done. It ran in the queue module and its tests — and nothing
+                # called it, so a fresh project seeded itself and sat there empty.
+                migrate_seed(project)
+                while True:
+                    if blocked(project):
+                        break
+                    if tasks(project):
+                        if self.max_tasks and done >= self.max_tasks:
+                            return done
+                        self.run_task(project)
+                        done += 1
+                        continue
+                    if self.max_tasks and done >= self.max_tasks:
+                        break
+                    # The queue is empty: a planner-enabled project (P11) may write its
+                    # own next task. No task back -> done planning.
+                    if not planner.maybe_plan(project, verdict=read_verdict(project),
+                                              last_task=self.last_task.get(project.slug, "")):
+                        break
         return done
 
     def run_task(self, project: Project) -> bool:

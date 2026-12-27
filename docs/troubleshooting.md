@@ -102,9 +102,17 @@ in your own `system_prompt`. Nothing trims `state.md` — keep it short yourself
 
 ## Two runs at once, or "it ran the same task twice"
 
-There is no runtime lock in this engine: one process drains and exits. If you schedule it
-(cron, Task Scheduler), guard against overlap — `flock` on Linux, a single-instance check
-on Windows — or use one process per project folder.
+A run takes the project's `watcher.lock` for the length of its turn, so two overlapping
+schedules are not a race: the second one logs `another worker holds watcher.lock —
+skipped` and leaves that project alone for this tick. You will see that line whenever a
+scheduled run fired while the previous one was still inside a model call — it is the
+engine protecting the queue, not an error.
+
+A process that died mid-turn leaves its lock behind. The next run sees it older than
+`max(3×quiet_window_seconds, 2×heartbeat_interval)` (60 s by default), logs
+`stale lock (age 812s) — taking over`, and carries on. If you killed a run and want the
+next one to start immediately rather than wait out that window, delete
+`<project>/watcher.lock`.
 
 ## `--mock` complains about the module
 

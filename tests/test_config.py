@@ -146,6 +146,18 @@ class TestLock(unittest.TestCase):
             self.assertTrue(p.acquire_lock())
             p.release_lock()
 
+    def test_a_held_lock_is_kept_fresh_by_the_heartbeat(self):
+        """A slow model call must not let the next cron tick steal a live lock."""
+        with tempfile.TemporaryDirectory() as tmp:
+            p = make_project(tmp, "quiet_window_seconds: 0.2\nheartbeat_interval: 0.2\n")
+            self.assertLess(p.staleness_threshold(), 1.0)
+            with p.lock_held() as mine:
+                self.assertTrue(mine, "the lock was free")
+                time.sleep(p.staleness_threshold() + 0.3)
+                self.assertFalse(p.lock_is_stale(),
+                                 "untouched for longer than the window, but the heartbeat kept it live")
+            self.assertFalse(p.lock.exists(), "released when the turn ended")
+
     def test_a_stale_lock_is_taken_over(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = make_project(tmp)
