@@ -60,7 +60,7 @@ The task text is identical both times. What changed is the prompt: attempt two c
 
 ## Install
 
-Python **3.8+** (tested on 3.8, 3.10, 3.14). Two dependencies: `requests` and `PyYAML`.
+Python **3.8+** (3.8 and 3.10–3.13 in CI; 3.14 also run by hand). Two dependencies: `requests` and `PyYAML`.
 
     git clone https://github.com/mcarterlab/autoloop.git
     cd autoloop
@@ -75,7 +75,8 @@ checkout either way.
 ## On Linux
 
 The engine is portable — the only OS-specific line in it is a Windows no-console flag,
-guarded by `os.name` — and CI runs the full suite on `ubuntu-latest`, Python 3.10–3.13;
+guarded by `os.name` — and CI runs the full suite on `ubuntu-latest` (3.10–3.13)
+and on `ubuntu-22.04` (3.8, the declared floor);
 that badge is the Linux proof. The walkthrough output in
 [docs/first-project.md](docs/first-project.md) was captured on ubuntu.
 
@@ -292,7 +293,7 @@ install steps above, runs the suite and runs the loop on an example — then say
     docs/               the walkthrough, the config reference, troubleshooting
     tools/              clean-clone-test.sh — the drill in Pz
     pyproject.toml      packaging; `pip install -e .` (optional, the checkout works)
-    .github/workflows/  the suite on 3.10–3.13 + Windows, and a manual Linux walkthrough
+    .github/workflows/  the suite on 3.8 and 3.10–3.13 + Windows, and a manual Linux walkthrough
     CONTRIBUTING.md     what a good change here looks like
     LICENSE             MIT
 

@@ -16,6 +16,11 @@ jobs:
         os: [ubuntu-latest]
         python: ["3.10", "3.11", "3.12", "3.13"]
         include:
+          # The floor the package declares (requires-python >=3.8). ubuntu-latest
+          # (24.04) cannot provision 3.8 or 3.9 any more, so the floor gets its own
+          # runner — otherwise "3.8+" is a README claim with no machine behind it.
+          - os: ubuntu-22.04
+            python: "3.8"
           - os: windows-latest
             python: "3.12"
     steps:
