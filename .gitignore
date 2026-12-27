@@ -36,9 +36,14 @@ projects/
 #
 # examples/ is committed and its runtime output is ignored below. `demo/` is the
 # folder docs/first-project.md has you BUILD — running it consumes next.md and
-# writes history.md, so it can never be source. Ignoring the whole name keeps the
+# writes history.md, so it can never be source. Ignoring its contents keeps the
 # walkthrough from dirtying the checkout of whoever followed it.
-demo/
+#
+# One file is the exception: demo/capture.json is recorded data (a real run, taken
+# by tools/capture_demo.py) and the demo page is built from it. Data is source here;
+# a scratch project is not.
+/demo/*
+!/demo/capture.json
 
 # --- Example runtime state — running an example writes its own; not source --
 examples/**/history.md

@@ -2,9 +2,14 @@
 
 [![tests](https://github.com/mcarterlab/autoloop/actions/workflows/tests.yml/badge.svg)](https://github.com/mcarterlab/autoloop/actions/workflows/tests.yml)
 
-**Status: experimental, pre-1.0.** The engine is complete and tested (171 tests), but
-it is a small extracted core, not a finished product. The config keys and the model
+**Status: experimental, pre-1.0.** The engine is complete and tested (175 tests), but
+it is a small extracted core, not a production daemon. The config keys and the model
 output contract may still move. Pin a commit if you build on it.
+
+**Live demo:** <https://mcarterlab.github.io/autoloop/> — a playback of a real run:
+the gate refuses, its verdict rides into the next attempt, and a unit that cannot pass
+is stopped at the cap. Built from `demo/capture.json`, which `tools/capture_demo.py`
+recorded from the shipped examples.
 
 A file-and-folder loop that hands queued markdown tasks to a model, writes the results
 to disk, and **refuses to advance until the result proves itself**.
@@ -104,7 +109,7 @@ Everything else — the suite, the examples, the walkthrough — is identical.
 
 ## Test it
 
-The suite runs against a mock endpoint, so it needs **no model and no network** — 171
+The suite runs against a mock endpoint, so it needs **no model and no network** — 175
 tests in about 20 seconds:
 
     .venv/Scripts/python -m unittest discover -s tests
@@ -297,7 +302,10 @@ install steps above, runs the suite and runs the loop on an example — then say
     tests/              one test module per phase
     examples/           five tiny projects, each demonstrating one behaviour
     docs/               the walkthrough, the config reference, troubleshooting
-    tools/              clean-clone-test.sh — the drill in Pz
+    tools/              clean-clone-test.sh — the drill in Pz; capture_demo.py and
+                        build_demo.py — the capture and the page made from it
+    demo/capture.json   a real run, recorded (the demo page is built from this, not typed)
+    docs/index.html     the demo page (generated — edit the builder, not the page)
     pyproject.toml      packaging; `pip install -e .` (optional, the checkout works)
     .github/workflows/  the suite on 3.8 + 3.10–3.13 + Windows, and the walkthrough check
     CONTRIBUTING.md     what a good change here looks like

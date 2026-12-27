@@ -38,6 +38,9 @@ jobs:
       - name: Test suite (no model, no network)
         run: python -m unittest discover -s tests
 
+      - name: The demo page matches its capture
+        run: python tools/build_demo.py --check
+
       - name: The loop runs an example end to end
         run: python -m autoloop.watcher --root examples/succeed --mock examples/succeed/mock.py
 

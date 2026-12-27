@@ -1,0 +1,305 @@
+{
+ "note": "Recorded by tools/capture_demo.py from a real run of the shipped examples against the in-process mock endpoint: no model, no network.",
+ "chapters": [
+  {
+   "slug": "feedback",
+   "title": "A refusal that reaches the next attempt",
+   "blurb": "The gate refuses attempt one. Its own sentence rides into attempt two, which is the only reason the second attempt passes.",
+   "root": "examples/feedback",
+   "steps": [
+    {
+     "label": "before the run",
+     "status": "idle",
+     "lines": [],
+     "files": {
+      "next.md": "## TASK\nWrite artifacts/hello.txt containing: hello, autoloop  and  VERSION: 2\n",
+      "state.md": "# state — feedback\n\nThe gate wants a line the first attempt does not write. The refusal must change\nthe second attempt.\n"
+     },
+     "prompt": null
+    },
+    {
+     "label": "task 1",
+     "status": "refused",
+     "lines": [
+      "[2026-12-27 02:52:06] feedback: running — Write artifacts/hello.txt containing: hello, autoloop  and  VERSION: 2",
+      "[2026-12-27 02:52:06] feedback: wrote ['hello.txt']",
+      "[2026-12-27 02:52:06] feedback: RUN ['python', 'tools/gate.py'] (cwd examples/feedback)",
+      "[2026-12-27 02:52:06] feedback: GATE exit 1",
+      "[2026-12-27 02:52:06] feedback: FAILED (attempt 1/3) — gate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2"
+     ],
+     "files": {
+      "next.md": "## TASK\nWrite artifacts/hello.txt containing: hello, autoloop  and  VERSION: 2\n",
+      "state.md": "# state — feedback\n\nThe gate wants a line the first attempt does not write. The refusal must change\nthe second attempt.\n",
+      "artifacts/VERIFY.md": "gate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2\n",
+      "artifacts/hello.txt": "hello, autoloop\n"
+     },
+     "prompt": {
+      "model": "stub",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are an autonomous builder working on a local project.\nYou receive the project STATE (accumulated memory) and one TASK.\nProduce concrete output, not plans.\n\nOutput rules:\n- To write a file, emit exactly:\n## ARTIFACT name.ext\n<file content>\n## END_ARTIFACT\n  Filenames: letters, digits, dot, dash, underscore only, and '/' may\n  separate one or more subdirectories (e.g. src/index.html, docs/SPEC.md),\n  so one run can lay down a folder skeleton. No leading dot, no '..', no\n  leading '/', never .exe .bat .cmd .ps1 .js .vbs .dll .scr.\n- To record durable memory for later tasks, emit exactly:\n## STATE_UPDATE\n## <Section name>\n<facts worth keeping>\n## END_STATE_UPDATE\n- End the reply with TASK_COMPLETE on its own line when the task is done.\n- Never ask questions. Never emit placeholder content.\n"
+       },
+       {
+        "role": "system",
+        "content": "# state — feedback\n\nThe gate wants a line the first attempt does not write. The refusal must change\nthe second attempt.\n"
+       },
+       {
+        "role": "user",
+        "content": "## TASK\nWrite artifacts/hello.txt containing: hello, autoloop  and  VERSION: 2"
+       }
+      ],
+      "temperature": 0.6,
+      "max_tokens": 4096,
+      "stream": false,
+      "think": false,
+      "reasoning_effort": "none"
+     }
+    },
+    {
+     "label": "task 2",
+     "status": "passed",
+     "lines": [
+      "[2026-12-27 02:52:06] feedback: running — Write artifacts/hello.txt containing: hello, autoloop  and  VERSION: 2",
+      "[2026-12-27 02:52:06] feedback: wrote ['hello.txt']",
+      "[2026-12-27 02:52:06] feedback: RUN ['python', 'tools/gate.py'] (cwd examples/feedback)",
+      "[2026-12-27 02:52:06] feedback: GATE exit 0",
+      "[2026-12-27 02:52:06] feedback: done — Write artifacts/hello.txt containing: hello, autoloop  and  VERSION: 2"
+     ],
+     "files": {
+      "next.md": "",
+      "state.md": "# state — feedback\n\nThe gate wants a line the first attempt does not write. The refusal must change\nthe second attempt.\n",
+      "artifacts/hello.txt": "hello, autoloop\nVERSION: 2\n"
+     },
+     "prompt": {
+      "model": "stub",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are an autonomous builder working on a local project.\nYou receive the project STATE (accumulated memory) and one TASK.\nProduce concrete output, not plans.\n\nOutput rules:\n- To write a file, emit exactly:\n## ARTIFACT name.ext\n<file content>\n## END_ARTIFACT\n  Filenames: letters, digits, dot, dash, underscore only, and '/' may\n  separate one or more subdirectories (e.g. src/index.html, docs/SPEC.md),\n  so one run can lay down a folder skeleton. No leading dot, no '..', no\n  leading '/', never .exe .bat .cmd .ps1 .js .vbs .dll .scr.\n- To record durable memory for later tasks, emit exactly:\n## STATE_UPDATE\n## <Section name>\n<facts worth keeping>\n## END_STATE_UPDATE\n- End the reply with TASK_COMPLETE on its own line when the task is done.\n- Never ask questions. Never emit placeholder content.\n"
+       },
+       {
+        "role": "system",
+        "content": "# state — feedback\n\nThe gate wants a line the first attempt does not write. The refusal must change\nthe second attempt.\n"
+       },
+       {
+        "role": "system",
+        "content": "### FAILED LAST TIME — this exact unit was already tried and REFUSED\nMeasured by the gate, not an opinion. Fix this before anything else:\ngate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2\n"
+       },
+       {
+        "role": "user",
+        "content": "## TASK\nWrite artifacts/hello.txt containing: hello, autoloop  and  VERSION: 2"
+       }
+      ],
+      "temperature": 0.6,
+      "max_tokens": 4096,
+      "stream": false,
+      "think": false,
+      "reasoning_effort": "none"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "succeed",
+   "title": "The plain pass",
+   "blurb": "One task, one artifact, a gate that accepts it, and the loop stopping.",
+   "root": "examples/succeed",
+   "steps": [
+    {
+     "label": "before the run",
+     "status": "idle",
+     "lines": [],
+     "files": {
+      "next.md": "## TASK\nWrite artifacts/hello.txt containing the line: hello, autoloop\n",
+      "state.md": "# state — succeed\n\nThe queue holds one task. The run writes one artifact; the gate accepts it.\n"
+     },
+     "prompt": null
+    },
+    {
+     "label": "task 1",
+     "status": "passed",
+     "lines": [
+      "[2026-12-27 02:52:07] succeed: running — Write artifacts/hello.txt containing the line: hello, autoloop",
+      "[2026-12-27 02:52:07] succeed: wrote ['hello.txt']",
+      "[2026-12-27 02:52:07] succeed: RUN ['python', 'tools/gate.py'] (cwd examples/succeed)",
+      "[2026-12-27 02:52:07] succeed: GATE exit 0",
+      "[2026-12-27 02:52:07] succeed: done — Write artifacts/hello.txt containing the line: hello, autoloop"
+     ],
+     "files": {
+      "next.md": "",
+      "state.md": "# state — succeed\n\nThe queue holds one task. The run writes one artifact; the gate accepts it.\n",
+      "artifacts/hello.txt": "hello, autoloop\n"
+     },
+     "prompt": {
+      "model": "stub",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are an autonomous builder working on a local project.\nYou receive the project STATE (accumulated memory) and one TASK.\nProduce concrete output, not plans.\n\nOutput rules:\n- To write a file, emit exactly:\n## ARTIFACT name.ext\n<file content>\n## END_ARTIFACT\n  Filenames: letters, digits, dot, dash, underscore only, and '/' may\n  separate one or more subdirectories (e.g. src/index.html, docs/SPEC.md),\n  so one run can lay down a folder skeleton. No leading dot, no '..', no\n  leading '/', never .exe .bat .cmd .ps1 .js .vbs .dll .scr.\n- To record durable memory for later tasks, emit exactly:\n## STATE_UPDATE\n## <Section name>\n<facts worth keeping>\n## END_STATE_UPDATE\n- End the reply with TASK_COMPLETE on its own line when the task is done.\n- Never ask questions. Never emit placeholder content.\n"
+       },
+       {
+        "role": "system",
+        "content": "# state — succeed\n\nThe queue holds one task. The run writes one artifact; the gate accepts it.\n"
+       },
+       {
+        "role": "user",
+        "content": "## TASK\nWrite artifacts/hello.txt containing the line: hello, autoloop"
+       }
+      ],
+      "temperature": 0.6,
+      "max_tokens": 4096,
+      "stream": false,
+      "think": false,
+      "reasoning_effort": "none"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "ceiling",
+   "title": "The unit that cannot pass",
+   "blurb": "Three refusals in a row and the ceiling stops the night: BLOCKED.md, the task still queued, the loop moving on.",
+   "root": "examples/ceiling",
+   "steps": [
+    {
+     "label": "before the run",
+     "status": "idle",
+     "lines": [],
+     "files": {
+      "next.md": "## TASK\nWrite artifacts/hello.txt containing the line: VERSION: 2\n",
+      "state.md": "# state — ceiling\n\nThe task asks for a line the model never writes, so the gate never passes. Watch\nit stop at the cap instead of running for ever.\n"
+     },
+     "prompt": null
+    },
+    {
+     "label": "task 1",
+     "status": "refused",
+     "lines": [
+      "[2026-12-27 02:52:07] ceiling: running — Write artifacts/hello.txt containing the line: VERSION: 2",
+      "[2026-12-27 02:52:07] ceiling: wrote ['hello.txt']",
+      "[2026-12-27 02:52:07] ceiling: RUN ['python', 'tools/gate.py'] (cwd examples/ceiling)",
+      "[2026-12-27 02:52:07] ceiling: GATE exit 1",
+      "[2026-12-27 02:52:07] ceiling: FAILED (attempt 1/3) — gate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2"
+     ],
+     "files": {
+      "next.md": "## TASK\nWrite artifacts/hello.txt containing the line: VERSION: 2\n",
+      "state.md": "# state — ceiling\n\nThe task asks for a line the model never writes, so the gate never passes. Watch\nit stop at the cap instead of running for ever.\n",
+      "artifacts/VERIFY.md": "gate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2\n",
+      "artifacts/hello.txt": "hello, autoloop\n"
+     },
+     "prompt": {
+      "model": "stub",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are an autonomous builder working on a local project.\nYou receive the project STATE (accumulated memory) and one TASK.\nProduce concrete output, not plans.\n\nOutput rules:\n- To write a file, emit exactly:\n## ARTIFACT name.ext\n<file content>\n## END_ARTIFACT\n  Filenames: letters, digits, dot, dash, underscore only, and '/' may\n  separate one or more subdirectories (e.g. src/index.html, docs/SPEC.md),\n  so one run can lay down a folder skeleton. No leading dot, no '..', no\n  leading '/', never .exe .bat .cmd .ps1 .js .vbs .dll .scr.\n- To record durable memory for later tasks, emit exactly:\n## STATE_UPDATE\n## <Section name>\n<facts worth keeping>\n## END_STATE_UPDATE\n- End the reply with TASK_COMPLETE on its own line when the task is done.\n- Never ask questions. Never emit placeholder content.\n"
+       },
+       {
+        "role": "system",
+        "content": "# state — ceiling\n\nThe task asks for a line the model never writes, so the gate never passes. Watch\nit stop at the cap instead of running for ever.\n"
+       },
+       {
+        "role": "user",
+        "content": "## TASK\nWrite artifacts/hello.txt containing the line: VERSION: 2"
+       }
+      ],
+      "temperature": 0.6,
+      "max_tokens": 4096,
+      "stream": false,
+      "think": false,
+      "reasoning_effort": "none"
+     }
+    },
+    {
+     "label": "task 2",
+     "status": "refused",
+     "lines": [
+      "[2026-12-27 02:52:07] ceiling: running — Write artifacts/hello.txt containing the line: VERSION: 2",
+      "[2026-12-27 02:52:07] ceiling: wrote ['hello.txt']",
+      "[2026-12-27 02:52:07] ceiling: RUN ['python', 'tools/gate.py'] (cwd examples/ceiling)",
+      "[2026-12-27 02:52:07] ceiling: GATE exit 1",
+      "[2026-12-27 02:52:07] ceiling: FAILED (attempt 2/3) — gate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2"
+     ],
+     "files": {
+      "next.md": "## TASK\nWrite artifacts/hello.txt containing the line: VERSION: 2\n",
+      "state.md": "# state — ceiling\n\nThe task asks for a line the model never writes, so the gate never passes. Watch\nit stop at the cap instead of running for ever.\n",
+      "artifacts/VERIFY.md": "gate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2\n",
+      "artifacts/hello.txt": "hello, autoloop\n"
+     },
+     "prompt": {
+      "model": "stub",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are an autonomous builder working on a local project.\nYou receive the project STATE (accumulated memory) and one TASK.\nProduce concrete output, not plans.\n\nOutput rules:\n- To write a file, emit exactly:\n## ARTIFACT name.ext\n<file content>\n## END_ARTIFACT\n  Filenames: letters, digits, dot, dash, underscore only, and '/' may\n  separate one or more subdirectories (e.g. src/index.html, docs/SPEC.md),\n  so one run can lay down a folder skeleton. No leading dot, no '..', no\n  leading '/', never .exe .bat .cmd .ps1 .js .vbs .dll .scr.\n- To record durable memory for later tasks, emit exactly:\n## STATE_UPDATE\n## <Section name>\n<facts worth keeping>\n## END_STATE_UPDATE\n- End the reply with TASK_COMPLETE on its own line when the task is done.\n- Never ask questions. Never emit placeholder content.\n"
+       },
+       {
+        "role": "system",
+        "content": "# state — ceiling\n\nThe task asks for a line the model never writes, so the gate never passes. Watch\nit stop at the cap instead of running for ever.\n"
+       },
+       {
+        "role": "system",
+        "content": "### FAILED LAST TIME — this exact unit was already tried and REFUSED\nMeasured by the gate, not an opinion. Fix this before anything else:\ngate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2\n"
+       },
+       {
+        "role": "user",
+        "content": "## TASK\nWrite artifacts/hello.txt containing the line: VERSION: 2"
+       }
+      ],
+      "temperature": 0.6,
+      "max_tokens": 4096,
+      "stream": false,
+      "think": false,
+      "reasoning_effort": "none"
+     }
+    },
+    {
+     "label": "task 3",
+     "status": "blocked",
+     "lines": [
+      "[2026-12-27 02:52:07] ceiling: running — Write artifacts/hello.txt containing the line: VERSION: 2",
+      "[2026-12-27 02:52:07] ceiling: wrote ['hello.txt']",
+      "[2026-12-27 02:52:07] ceiling: RUN ['python', 'tools/gate.py'] (cwd examples/ceiling)",
+      "[2026-12-27 02:52:07] ceiling: GATE exit 1",
+      "[2026-12-27 02:52:07] ceiling: FAILED (attempt 3/3) — gate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2",
+      "[2026-12-27 02:52:07] ceiling: BLOCKED — 3 attempt(s) failed in a row: gate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2"
+     ],
+     "files": {
+      "next.md": "## TASK\nWrite artifacts/hello.txt containing the line: VERSION: 2\n",
+      "state.md": "# state — ceiling\n\nThe task asks for a line the model never writes, so the gate never passes. Watch\nit stop at the cap instead of running for ever.\n",
+      "BLOCKED.md": "# BLOCKED — ceiling\n\nblocked: 2026-12-27T07:52:07Z\nreason: 3 attempt(s) failed in a row: gate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2\n\nThe loop stopped this project's queue at the attempt cap. Fix the\nunit and delete this file to let the loop run it again.\n",
+      "artifacts/VERIFY.md": "gate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2\n",
+      "artifacts/hello.txt": "hello, autoloop\n"
+     },
+     "prompt": {
+      "model": "stub",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are an autonomous builder working on a local project.\nYou receive the project STATE (accumulated memory) and one TASK.\nProduce concrete output, not plans.\n\nOutput rules:\n- To write a file, emit exactly:\n## ARTIFACT name.ext\n<file content>\n## END_ARTIFACT\n  Filenames: letters, digits, dot, dash, underscore only, and '/' may\n  separate one or more subdirectories (e.g. src/index.html, docs/SPEC.md),\n  so one run can lay down a folder skeleton. No leading dot, no '..', no\n  leading '/', never .exe .bat .cmd .ps1 .js .vbs .dll .scr.\n- To record durable memory for later tasks, emit exactly:\n## STATE_UPDATE\n## <Section name>\n<facts worth keeping>\n## END_STATE_UPDATE\n- End the reply with TASK_COMPLETE on its own line when the task is done.\n- Never ask questions. Never emit placeholder content.\n"
+       },
+       {
+        "role": "system",
+        "content": "# state — ceiling\n\nThe task asks for a line the model never writes, so the gate never passes. Watch\nit stop at the cap instead of running for ever.\n"
+       },
+       {
+        "role": "system",
+        "content": "### FAILED LAST TIME — this exact unit was already tried and REFUSED\nMeasured by the gate, not an opinion. Fix this before anything else:\ngate refused: gate REFUSED (exit 1): gate: artifacts/hello.txt is missing the line: VERSION: 2\n"
+       },
+       {
+        "role": "user",
+        "content": "## TASK\nWrite artifacts/hello.txt containing the line: VERSION: 2"
+       }
+      ],
+      "temperature": 0.6,
+      "max_tokens": 4096,
+      "stream": false,
+      "think": false,
+      "reasoning_effort": "none"
+     }
+    }
+   ]
+  }
+ ]
+}
